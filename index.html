@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <link rel="manifest" href="/manifest.json">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="theme-color" content="#4285f4">
+  <link rel="apple-touch-icon" href="/icons/icon-192.png">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <title>Заметки (13-18)</title>
+  <link rel="stylesheet" href="https://unpkg.com/chota@latest">
+  <link rel="icon" href="icons/favicon.ico" type="image/x-icon">
+  <style>
+    header { padding: 1rem; border-bottom: 1px solid #eee; }
+    .tab.active { font-weight: bold; border-bottom: 2px solid #4285f4; }
+    footer { padding: 1rem; border-top: 1px solid #eee; text-align: center; }
+    #app-content { padding: 1rem; }
+    .toast {
+      position: fixed; top: 12px; right: 12px;
+      background: #4285f4; color: #fff;
+      padding: .75rem 1.25rem; border-radius: 8px;
+      z-index: 1000; font-size: 14px;
+      box-shadow: 0 2px 8px rgba(0,0,0,.2);
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <h1 style="font-size:1.3rem;margin-bottom:.5rem;">
+      А вот и «Заметки» — <span>оффлайн-PWA</span>
+    </h1>
+    <nav class="tabs is-center">
+      <button id="home-btn" class="tab active col-6">Главная</button>
+      <button id="about-btn" class="tab col-6">О приложении</button>
+    </nav>
+  </header>
+
+  <main id="app-content" class="container"></main>
+
+  <footer>
+    <button id="enable-push" class="button success" style="margin:.25rem">Включить уведомления</button>
+    <button id="disable-push" class="button error" style="display:none;margin:.25rem">Отключить уведомления</button>
+  </footer>
+
+  <script src="https://cdn.socket.io/4.5.4/socket.io.min.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

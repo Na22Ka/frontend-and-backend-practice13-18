@@ -1,0 +1,17 @@
+{
+  "name": "notes-app-pwa",
+  "version": "1.0.0",
+  "description": "PWA-приложение для заметок (практики 13-18)",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "generate-vapid": "npx web-push generate-vapid-keys"
+  },
+  "dependencies": {
+    "body-parser": "^1.20.2",
+    "cors": "^2.8.5",
+    "express": "^4.18.2",
+    "socket.io": "^4.7.2",
+    "web-push": "^3.6.6"
+  }
+}
