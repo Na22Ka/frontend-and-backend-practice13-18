@@ -117,7 +117,6 @@ function initNotes() {
   loadNotes();
 }
 
-// ── Push-уведомления (практика 16) ───────────────────────────────────────────
 function urlBase64ToUint8Array(base64String) {
   const padding = '='.repeat((4 - base64String.length % 4) % 4);
   const base64  = (base64String + padding).replace(/-/g, '+').replace(/_/g, '/');
@@ -127,7 +126,6 @@ function urlBase64ToUint8Array(base64String) {
   return output;
 }
 
-// !! Вставьте сюда ваш публичный VAPID-ключ (npx web-push generate-vapid-keys)
 const VAPID_PUBLIC_KEY = 'BPHf6LZ-koyfiW_3nWWR8oGflqmRp4bTz7TtCATc_9Pr2q4KEX68X0fS19mKij2sVgt0mlmFlS0u5eyt_Ars1j8';
 
 async function subscribeToPush(reg) {
@@ -162,7 +160,6 @@ async function unsubscribeFromPush(reg) {
   }
 }
 
-// ── Service Worker + кнопки уведомлений (практики 13, 14, 16) ────────────────
 if ('serviceWorker' in navigator) {
   window.addEventListener('load', async () => {
     try {

@@ -6,15 +6,13 @@ const bodyParser = require('body-parser');
 const cors       = require('cors');
 const path       = require('path');
 
-// ── VAPID-ключи (сгенерируйте командой: npx web-push generate-vapid-keys) ────
-// Вставьте ваши ключи ниже и продублируйте публичный в app.js
 const vapidKeys = {
   publicKey:  'BPHf6LZ-koyfiW_3nWWR8oGflqmRp4bTz7TtCATc_9Pr2q4KEX68X0fS19mKij2sVgt0mlmFlS0u5eyt_Ars1j8',
   privateKey: 'fZUZt8IQDLhegjNRTvetOCpn3clsLrlHhN8PJL2mPfI'
 };
 
 webpush.setVapidDetails(
-  'mailto:your@email.com',  // укажите свой e-mail
+  'mailto:your@email.com',  
   vapidKeys.publicKey,
   vapidKeys.privateKey
 );
@@ -24,11 +22,9 @@ app.use(cors());
 app.use(bodyParser.json());
 app.use(express.static(path.join(__dirname, './')));
 
-// ── Хранилища ─────────────────────────────────────────────────────────────────
-let subscriptions = [];            // push-подписки клиентов
-const reminders   = new Map();     // активные таймеры напоминаний
+let subscriptions = [];            
+const reminders   = new Map();     
 
-// ── HTTP-сервер и Socket.IO ───────────────────────────────────────────────────
 const server = http.createServer(app);
 const io     = socketIo(server, {
   cors: { origin: '*', methods: ['GET', 'POST'] }
@@ -37,7 +33,6 @@ const io     = socketIo(server, {
 io.on('connection', (socket) => {
   console.log('Клиент подключён:', socket.id);
 
-  // Практика 16: новая задача — рассылаем всем + push
   socket.on('newTask', (task) => {
     io.emit('taskAdded', task);
 
@@ -47,7 +42,6 @@ io.on('connection', (socket) => {
     );
   });
 
-  // Практика 17: задача с напоминанием — планируем push через setTimeout
   socket.on('newReminder', ({ id, text, reminderTime }) => {
     const delay = reminderTime - Date.now();
     if (delay <= 0) return;
@@ -67,8 +61,6 @@ io.on('connection', (socket) => {
   socket.on('disconnect', () => console.log('Клиент отключён:', socket.id));
 });
 
-// ── REST-эндпоинты ────────────────────────────────────────────────────────────
-// Сохранить push-подписку
 app.post('/subscribe', (req, res) => {
   const sub = req.body;
   if (!subscriptions.find(s => s.endpoint === sub.endpoint)) {
@@ -77,13 +69,11 @@ app.post('/subscribe', (req, res) => {
   res.status(201).json({ message: 'Подписка сохранена' });
 });
 
-// Удалить push-подписку
 app.post('/unsubscribe', (req, res) => {
   subscriptions = subscriptions.filter(s => s.endpoint !== req.body.endpoint);
   res.status(200).json({ message: 'Подписка удалена' });
 });
 
-// Отложить напоминание на 5 минут (практика 17)
 app.post('/snooze', (req, res) => {
   const reminderId = parseInt(req.query.reminderId, 10);
   if (!reminderId || !reminders.has(reminderId)) {
@@ -93,7 +83,7 @@ app.post('/snooze', (req, res) => {
   const reminder = reminders.get(reminderId);
   clearTimeout(reminder.timeoutId);
 
-  const newDelay    = 5 * 60 * 1000; // 5 минут
+  const newDelay    = 5 * 60 * 1000; 
   const newTimeoutId = setTimeout(() => {
     const payload = JSON.stringify({
       title: '🔔 Напоминание (отложено)',
@@ -110,6 +100,5 @@ app.post('/snooze', (req, res) => {
   res.status(200).json({ message: 'Напоминание отложено на 5 минут' });
 });
 
-// ── Запуск ────────────────────────────────────────────────────────────────────
 const PORT = 3001;
 server.listen(PORT, () => console.log(`Сервер запущен: http://localhost:${PORT}`));

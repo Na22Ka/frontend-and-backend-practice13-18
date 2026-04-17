@@ -1,7 +1,6 @@
 const CACHE_NAME         = 'notes-cache-v3';
 const DYNAMIC_CACHE_NAME = 'dynamic-content-v1';
 
-// Статические ресурсы App Shell (практики 13-15)
 const ASSETS = [
   '/',
   '/index.html',
@@ -19,7 +18,6 @@ const ASSETS = [
   '/icons/favicon-512x512.png'
 ];
 
-// ── Установка: кэшируем App Shell ─────────────────────────────────────────────
 self.addEventListener('install', event => {
   event.waitUntil(
     caches.open(CACHE_NAME)
@@ -28,7 +26,6 @@ self.addEventListener('install', event => {
   );
 });
 
-// ── Активация: удаляем старые кэши ───────────────────────────────────────────
 self.addEventListener('activate', event => {
   event.waitUntil(
     caches.keys().then(keys => Promise.all(
@@ -39,13 +36,11 @@ self.addEventListener('activate', event => {
   );
 });
 
-// ── Fetch: Cache First для статики, Network First для /content/* ──────────────
 self.addEventListener('fetch', event => {
   const url = new URL(event.request.url);
-  if (url.origin !== location.origin) return; // пропускаем CDN
+  if (url.origin !== location.origin) return; 
 
   if (url.pathname.startsWith('/content/')) {
-    // Network First — свежий контент, при недоступности — из кэша
     event.respondWith(
       fetch(event.request)
         .then(networkRes => {
@@ -59,7 +54,6 @@ self.addEventListener('fetch', event => {
         )
     );
   } else {
-    // Cache First — App Shell из кэша, при промахе — из сети
     event.respondWith(
       caches.match(event.request)
         .then(cached => cached || fetch(event.request))
@@ -67,7 +61,6 @@ self.addEventListener('fetch', event => {
   }
 });
 
-// ── Push-уведомления (практика 16) ────────────────────────────────────────────
 self.addEventListener('push', event => {
   let data = { title: 'Новое уведомление', body: '', reminderId: null };
   if (event.data) {
@@ -81,7 +74,6 @@ self.addEventListener('push', event => {
     data: { reminderId: data.reminderId }
   };
 
-  // Кнопка «Отложить» только для напоминаний (практика 17)
   if (data.reminderId) {
     options.actions = [
       { action: 'snooze', title: 'Отложить на 5 минут' }
@@ -91,7 +83,6 @@ self.addEventListener('push', event => {
   event.waitUntil(self.registration.showNotification(data.title, options));
 });
 
-// ── Обработка нажатий на уведомление (практика 17) ───────────────────────────
 self.addEventListener('notificationclick', event => {
   const notification = event.notification;
   const action       = event.action;
